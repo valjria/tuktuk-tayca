@@ -189,7 +189,8 @@ window.onerror=function(m,f,l){var t=document.getElementById('toast');t.textCont
 </script>
 <script src="dersler.js"></script>
 <script>
-{
+// Fonksiyon içinde dursun: Safari 17, çıplak { } bloğundaki değişkenleri fonksiyonlara göstermiyor
+(function(){'use strict';
 const $=s=>document.querySelector(s), KEY='tuktuk-tayca';
 let S={g:'',rate:.8,script:false,mic:false,xp:0,days:[],done:{},srs:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
@@ -407,7 +408,7 @@ $('#ask').addEventListener('cancel',e=>e.preventDefault());
 $('#ask').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;save();$('#ask').close();home()});
 $('#legend').innerHTML='<h3>Ton işaretleri</h3>'+TON.map(([a,b],x)=>`<button class="lt t${x}" data-tone="${x}" aria-label="${a} ton: ${b}, dinle"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[x]}"/></svg><b>${a}</b><span>${b}</span></button>`).join('')+'<p>Dokun, “khaa” hecesinde duy.</p>';
 home();if(!S.g)$('#ask').showModal();
-}
+})();
 </script>
 </body>
 </html>
