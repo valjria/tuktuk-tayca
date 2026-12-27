@@ -1,0 +1,15 @@
+{
+  "name": "Tuktuk Tayca",
+  "short_name": "Tuktuk Tayca",
+  "description": "Turistler için konuşma Taycası",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#174bb5",
+  "theme_color": "#174bb5",
+  "icons": [
+    { "src": "simge-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "simge-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuktuk Tayca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" type="image/png" href="simge-180.png">
+<meta name="theme-color" content="#174bb5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tuktuk Tayca">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#101a33);--ink:light-dark(#14213d,#f1f4ff);--soft:light-dark(#566079,#b3bddb);
+--line:light-dark(#dfe3ec,#33416a);--card:light-dark(#fff,#1a2748);--tint:light-dark(#fff4cf,#2b3052);
+--blue:#174bb5;--yel:#ffc928;--pink:light-dark(#d01070,#ff6bb0);
+--ok:light-dark(#0b7a4b,#5fe0a4);--okbg:light-dark(#d9f7e6,#123f35);--no:light-dark(#b3201a,#ff9c94);--nobg:light-dark(#ffe1de,#4b1f33);
+--t0:light-dark(#5b6478,#c0c8de);--t1:light-dark(#1f5fd0,#86b0ff);--t2:light-dark(#d01070,#ff7dba);--t3:light-dark(#b85c00,#ffb454);--t4:light-dark(#0a7f6c,#54dcc3)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.5 "Baloo 2","Segoe UI","Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;font-weight:800;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+[hidden]{display:none!important}
+.th{font-family:"Leelawadee UI","Noto Sans Thai",Thonburi,sans-serif}
+
+/* düzen */
+#home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100%}
+.hero{background:var(--blue);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hero .txt{padding:32px 32px 0;display:grid;gap:14px;justify-items:start;position:relative}
+.hero h1{font-size:clamp(34px,4.2vw,52px)}
+.hero p{max-width:36ch;color:#dfe8ff}
+.hero svg.art{flex:1;min-height:0;width:100%;display:block;margin-top:8px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{display:block;font-size:28px;line-height:1.1;font-weight:800;color:var(--yel)}
+.stats span{font-size:15px}
+.big{min-height:52px;padding:10px 26px;border-radius:16px;font-weight:700;font-size:19px;background:var(--yel);color:#14213d;box-shadow:0 5px 0 #c98f00}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #c98f00}
+.big:disabled{background:var(--line);color:var(--soft);box-shadow:none;cursor:default}
+main{padding:22px clamp(16px,3.4vw,48px) 80px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+nav button{min-height:44px;padding:6px 15px;border-radius:12px;font-weight:700;color:var(--soft)}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.warn{background:var(--tint);border-radius:14px;padding:12px 16px;margin-bottom:20px;font-size:16px}
+
+/* yol */
+.unit{margin-bottom:34px}
+.unit h2{font-size:25px}
+.unit>p{color:var(--soft);margin:6px 0 14px;max-width:62ch}
+.stops{display:flex;gap:0;align-items:flex-start}
+.stop{flex:1 1 0;max-width:130px;display:grid;justify-items:center;gap:6px;position:relative;font-size:15px;font-weight:600}
+.stop:not(:last-child)::after{content:"";position:absolute;top:28px;left:50%;width:100%;height:8px;background:var(--line);z-index:0}
+.stop.done:not(:last-child)::after{background:var(--c)}
+.dot{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:5px solid var(--line);position:relative;z-index:1;font-weight:800;font-size:22px;transition:transform .15s}
+.stop:hover .dot{transform:translateY(-3px)}
+.stop.done .dot{background:var(--c);border-color:var(--c);color:#fff}
+.stop.next .dot{border-color:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent)}
+
+/* okunuş + ton çizgileri */
+.r{display:inline-flex;flex-wrap:wrap;gap:.12em .32em;justify-content:center;font-weight:700;line-height:1.1}
+.r i{font-style:normal;display:inline-grid;justify-items:center}
+.r svg{width:1.15em;height:.52em;overflow:visible}
+.r path,.tone path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.r .p{opacity:.62}
+.t0 svg{color:var(--t0)}.t1 svg{color:var(--t1)}.t2 svg{color:var(--t2)}.t3 svg{color:var(--t3)}.t4 svg{color:var(--t4)}
+
+/* ders */
+#lesson{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.top{display:flex;align-items:center;gap:14px;padding:14px max(16px,calc(50vw - 448px))}
+.x{width:44px;height:44px;border-radius:12px;font-size:26px;line-height:1;color:var(--soft);flex:none}
+.bar{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar div{height:100%;width:0;background:var(--yel);border-radius:9px;transition:width .3s}
+.stage{flex:0 1 712px;overflow:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:22px}
+.stage h2{font-size:26px}
+.word{background:var(--tint);border-radius:24px;padding:28px 20px;display:grid;gap:14px;justify-items:center;text-align:center}
+.word .r{font-size:clamp(28px,6vw,42px)}
+.word .tr{font-size:25px;font-weight:700}
+.word .note{color:var(--soft);max-width:46ch}
+.word .th{font-size:22px;color:var(--soft)}
+.snd{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:8px 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700}
+.snd.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.snd svg{width:22px;height:22px;flex:none}
+.snd.on{background:var(--pink);color:var(--bg);box-shadow:none}.heard{min-height:1.5em}.snd.need>svg{color:inherit}.mute .need{display:none}
+.hear{border-radius:14px;padding:6px 14px}.hear:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}.foot .hear{padding:0 4px;vertical-align:bottom}
+.row.left{justify-content:flex-start;margin-top:10px}
+.ow{position:relative;display:grid}.ow.sp .opt{padding-right:54px}
+.spk{position:absolute;right:6px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--blue);color:light-dark(#174bb5,#9dbdff)}.spk:hover{background:var(--tint)}.spk svg{width:24px;height:24px}
+/* ton tablosu */
+.mid{flex:1;min-height:0;display:flex;justify-content:center}
+#legend{flex:none;width:216px;padding:16px 16px 16px 0;overflow:auto}
+#legend h3{font-size:18px;margin-bottom:6px}#legend p{font-size:14px;color:var(--soft);margin-top:8px}
+.lt{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:7px 8px;border-radius:12px;border-bottom:1px solid var(--line);line-height:1.2}
+.lt:hover,.play{background:var(--tint)}.lt svg{grid-row:span 2;width:40px;height:20px;overflow:visible}.lt path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.lt span{font-size:14px;color:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{min-height:70px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;font-weight:700;font-size:19px;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
+.opt.sel{border-color:var(--blue);background:var(--tint)}.opt.gone{opacity:.3}
+.slot{min-height:84px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-items:center}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{min-height:58px;padding:6px 16px;font-size:20px}
+.foot{padding:16px max(16px,calc(50vw - 448px)) max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:2px solid var(--line)}
+.foot.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.foot.no{background:var(--nobg);color:var(--no);border-color:transparent}
+.foot div{font-weight:700;font-size:18px}.foot .r{font-size:19px;color:var(--ink);vertical-align:bottom;justify-content:flex-start}
+.end{margin:auto;text-align:center;display:grid;gap:18px;justify-items:center}
+.end h2{font-size:42px}.end svg{width:min(330px,80vw)}
+
+/* sözlük, ton, ayar */
+.search{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px 16px;margin-bottom:18px}
+.list h3{margin:22px 0 6px;font-size:20px}
+.item{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);min-height:56px}
+.item:hover{background:var(--tint)}.item .r{justify-content:flex-start}
+.tone{display:grid;grid-template-columns:90px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.tone>svg{width:84px;height:42px;overflow:visible}
+.tone.t0 h3{color:var(--t0)}.tone.t1 h3{color:var(--t1)}.tone.t2 h3{color:var(--t2)}.tone.t3 h3{color:var(--t3)}.tone.t4 h3{color:var(--t4)}
+.panel{display:grid;gap:16px;max-width:64ch}.panel h2{margin-top:14px;font-size:25px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}dt{font-weight:800}dd{margin:0}
+.seg{display:flex;gap:10px;flex-wrap:wrap}.seg button{min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid var(--line);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+dialog{border:0;border-radius:26px;padding:30px;width:min(560px,calc(100vw - 32px));background:var(--card);color:var(--ink);text-align:center}
+dialog::backdrop{background:#0a1433b8}
+dialog>div{display:grid;gap:18px;justify-items:center}
+#show .th{font-size:clamp(36px,9vw,62px);line-height:1.4}#show .r{font-size:28px}
+@media(max-width:820px){
+#home{display:block}.hero{position:static;height:auto}.hero .txt{padding:22px 18px 0}.hero svg.art{height:220px;flex:none}
+.mid{flex-direction:column;justify-content:flex-start}.stage{flex:1 1 0;width:100%;max-width:712px;margin:0 auto}
+#legend{order:-1;width:100%;max-width:712px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}
+#legend h3,#legend p,.lt span{display:none}.lt{grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px 0;gap:4px;min-height:48px}.lt b{font-size:13px}.lt svg{grid-row:auto;width:34px;height:17px}
+}
+@media(max-width:480px){.opt{font-size:17px;padding:10px 8px}.dot{width:54px;height:54px}.stop:not(:last-child)::after{top:24px}.foot{flex-wrap:wrap}.foot .big{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hero">
+    <div class="txt">
+      <h1>Tuktuk Tayca</h1>
+      <p>Tayland'da derdini anlatacak kadar Tayca. Alfabe yok, sadece konuşma.</p>
+      <div class="stats" id="stats"></div>
+      <button class="big" id="go"></button>
+    </div>
+    <svg class="art" viewBox="0 0 600 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="430" cy="150" r="104" fill="#ffc928"/>
+      <path fill="#3a6fd8" d="M0 300V236h40l12-40 12 40h30l20-86 8-46 8 46 20 86h44v-22l34-24 34 24v86zM330 300v-60h34l16-50 6-34 6 34 16 50h30v-26l44-30 44 30v26h74v60z"/>
+      <path fill="#0f3a92" d="M0 300c60-40 120-30 170-8 60-34 130-30 180-4 70-36 170-34 250 0v30H0z"/>
+      <path fill="#14213d" d="M0 306h600v74H0z"/><path stroke="#ffc928" stroke-width="6" stroke-dasharray="46 34" d="M0 356h600"/>
+      <g id="tuk">
+        <ellipse cx="292" cy="333" rx="185" ry="9" fill="#0a1433"/>
+        <path fill="#0a8f7a" d="M128 168q4-24 30-24h206q30 0 46 28l6 14H128z"/><path fill="#ffc928" d="M124 184h296v13H124z"/>
+        <path stroke="#ffd970" stroke-width="8" stroke-linecap="round" fill="none" d="M142 196v66M262 196v70M392 196l30 66"/>
+        <path fill="#bfe3ff" d="M352 199h37l27 58h-64z"/><path fill="#fff" opacity=".6" d="M362 199h12l24 58h-12z"/>
+        <path fill="#8e0f50" d="M152 218h20q10 0 10 12v34h-30zM274 226h16q8 0 8 10v28h-24z"/>
+        <path fill="#e5197d" d="M118 258h148l10 28h54l12-30h84q38 6 46 46l2 14q0 6-8 6H124q-10 0-10-10v-44q0-8 4-10z"/>
+        <path fill="#b50f61" d="M114 296h358l2 20q0 6-8 6H124q-10 0-10-10z"/>
+        <path fill="#ffc928" d="M134 270h118v10H134z"/><circle cx="450" cy="282" r="13" fill="#fff3c4" stroke="#ffc928" stroke-width="5"/>
+        <g fill="#0a1020"><circle cx="178" cy="318" r="28"/><circle cx="420" cy="318" r="28"/></g><g fill="#c9d3ea"><circle cx="178" cy="318" r="12"/><circle cx="420" cy="318" r="12"/></g>
+      </g>
+    </svg>
+  </header>
+  <main>
+    <nav id="nav" aria-label="Bölümler"></nav>
+    <div class="warn" id="warn" hidden>Bu tarayıcıda Tayca ses yok. Sesli çalışmak için bu sayfayı bilgisayarda Microsoft Edge ile ya da telefondan aç. Burada yalnızca tonların melodisini duyarsın.</div>
+    <div id="view"></div>
+  </main>
+</div>
+<section id="lesson" hidden aria-label="Ders">
+  <div class="top"><button class="x" id="quit" aria-label="Dersten çık">×</button><div class="bar"><div id="prog"></div></div></div>
+  <div class="mid"><div class="stage" id="stage"></div><aside id="legend" aria-label="Ton işaretleri"></aside></div>
+  <div class="foot" id="foot"><div id="msg" aria-live="polite"></div><button class="big" id="next">Devam</button></div>
+</section>
+<dialog id="ask"><div>
+  <h2>Nasıl konuşacaksın?</h2>
+  <p>Taycada kibarlık eki ve “ben” kelimesi konuşana göre değişir. Sonra Ayarlar'dan değiştirebilirsin.</p>
+  <div class="row"><button class="big" data-g="m">Erkek: khrap</button><button class="big" data-g="f">Kadın: kha</button></div>
+</div></dialog>
+<dialog id="show"><div></div></dialog>
+
+<script src="dersler.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), KEY='tuktuk-tayca';
+let S={g:'',rate:.8,script:false,mic:false,xp:0,days:[],done:{},srs:{}};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayStr=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+
+/* veri */
+const units=UNITELER.map((u,ui)=>({...u,items:u.k.map(([th,rd,tr,ek,not])=>({id:th,th,rd,tr,ek,not,ui}))}));
+const all=units.flatMap(u=>u.items), byId=Object.fromEntries(all.map(i=>[i.id,i]));
+units.forEach((u,ui)=>{u.lessons=[];for(let i=0;i<u.items.length;i+=5)u.lessons.push({key:ui+'.'+i/5,items:u.items.slice(i,i+5),name:'Ders '+(i/5+1)});
+  u.lessons.push({key:ui+'.t',items:u.items,test:true,name:'Karışık'})});
+const fem=()=>S.g==='f';
+const thai=i=>i.th.replace('{I}',fem()?'ฉัน':'ผม')+(i.ek?(fem()?(i.ek==='q'?'คะ':'ค่ะ'):'ครับ'):'');
+const syl=i=>i.rd.replace('{I}',fem()?'çan4':'phom4').split(' ');
+const TP=['M2 6H22','M2 6Q12 10 22 10','M2 2Q12 0 22 11','M2 5Q14 4 22 0','M2 6Q9 15 22 0'];
+const one=(s,c='')=>`<i class="t${s.at(-1)} ${c}"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[s.at(-1)]}"/></svg>${s.slice(0,-1)}</i>`;
+const read=(i,p=true)=>`<span class="r">${syl(i).map(s=>one(s)).join('')}${p&&i.ek?one(fem()?(i.ek==='q'?'kha3':'kha2'):'khrap3','p'):''}</span>`;
+
+/* ses */
+const synth=window.speechSynthesis; let voices=[];
+function loadV(){voices=synth?synth.getVoices().filter(v=>/^th/i.test(v.lang)):[];$('#warn').hidden=voices.length>0;document.body.classList.toggle('mute',!voices.length)}
+if(synth)synth.addEventListener?.('voiceschanged',loadV);
+loadV();[300,1000,2500].forEach(t=>setTimeout(()=>{if(!voices.length)loadV()},t)); // iPhone ses listesini geç verebiliyor
+/* internetsiz açılış: sadece kendi adresinde çalışırken (itch.io çerçevesinde değil) */
+if('serviceWorker' in navigator&&window.top===window&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* beş ton: ad, kısa tarif, uzun tarif, derslerden örnek, "khaa" ile Tayca kelime ve anlamı */
+const TON=[
+  ['Düz','sabit tut','Sesini orta seviyede sabit tut.','กาแฟ','คา','takılı kalmak'],
+  ['Alçak','alçakta kal','Normalden alçak başla, alçakta kal.','ไก่','ข่า','havlıcan (baharat)'],
+  ['Düşen','yukarıdan aşağı','Yüksekten başla, aşağı bırak. “Hayır!” der gibi.','ข้าว','ค่า','değer, ücret'],
+  ['Yüksek','ince, yukarıda','İnce ve yüksek söyle, hafif yukarı çık.','เล็ก','ค้า','ticaret yapmak'],
+  ['Yükselen','aşağıdan yukarı','Alçaktan yukarı çık. Şaşırıp “Haa?” der gibi.','หมู','ขา','bacak']];
+let run_=0,utt=null,ac=null,osc=null;            // run_: yeni ses başlayınca eski sıra ve döngü durur
+function hush(){run_++;synth?.cancel();if(osc){try{osc.stop()}catch{}osc=null}document.querySelectorAll('.loop.on').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.play').forEach(b=>b.classList.remove('play'))}
+/* melodi: kelimeyi söylemeden sadece tonların iniş çıkışını çalar, Tayca ses olmasa da çalışır */
+const HZ=[[150,150,148],[128,112,104],[195,205,108],[185,192,225],[122,104,190]];
+function hum(tones,end){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();
+  const o=osc=ac.createOscillator(),g=ac.createGain(),me=run_;o.type='triangle';o.connect(g).connect(ac.destination);g.gain.value=0;let t=ac.currentTime+.05;
+  tones.forEach(x=>{const [a,b,c]=HZ[x];o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+.2);o.frequency.linearRampToValueAtTime(c,t+.5);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.05);g.gain.setValueAtTime(.32,t+.42);g.gain.linearRampToValueAtTime(0,t+.52);t+=.62});
+  o.onended=()=>{if(me===run_)end?.()};o.start();o.stop(t)}
+const tonesOf=i=>[...syl(i),...(i.ek?[fem()?(i.ek==='q'?'kha3':'kha2'):'khrap3']:[])].map(s=>+s.at(-1));
+const melody=i=>{hush();hum(tonesOf(i))};
+const play=(i,slow)=>voices.length?say(i,slow):melody(i);
+const playTone=(x,end)=>voices.length?speak(TON[x][4],false,end):hum([x],end);
+function loopOn(i,b){const was=b.classList.contains('on');hush();if(was)return;b.classList.add('on');const me=run_,go=()=>{if(me===run_)speak(thai(i),false,()=>setTimeout(go,1500))};go()}
+function say(i,slow){if(!voices.length)return;hush();speak(thai(i),slow)}
+function speak(text,slow,end){const me=run_,u=utt=new SpeechSynthesisUtterance(text);u.onend=()=>{if(me===run_)end?.()};
+  u.voice=voices.find(v=>(fem()?/premwadee|achara|kanya|เปรมวดี/i:/niwat|นิวัฒน์/i).test(v.name))||voices[0];u.lang='th-TH';u.rate=slow?.5:S.rate;synth.speak(u)}
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/></svg>';
+const snd=()=>`<div class="row"><button class="snd need" data-say="1">${ICON}Dinle</button><button class="snd alt need" data-say="slow">Yavaş</button><button class="snd alt need loop" data-say="loop">Sürekli çal</button><button class="snd alt" data-say="mel">Melodi</button></div>`;
+const hear=(i,p=true)=>`<button class="hear" data-h="${all.indexOf(i)}" title="Dokun, dinle">${read(i,p)}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)play(all[b.dataset.h]);const t=e.target.closest('[data-tone]');if(t){hush();t.classList.add('play');playTone(+t.dataset.tone,()=>t.classList.remove('play'))}});
+const bindSay=(el,i)=>{el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const k=b.dataset.say;k==='mel'?melody(i):k==='loop'?loopOn(i,b):say(i,k==='slow')});const m=el.querySelector('.mic');if(m)m.onclick=()=>listenTo(i,m,el.querySelector('.heard'))};
+
+/* mikrofon: tarayıcının Tayca konuşma tanıması ne anladıysa hedefle karşılaştırılır */
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=null;
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const micUI=()=>Rec?`<button class="snd alt mic">${MIC}<span>Söyle, dinleyeyim</span></button><p class="heard" aria-live="polite"></p>`:'';
+const stopMic=()=>{if(rec){const r=rec;rec=null;r.abort()}};
+const clean=s=>s.replace(/ครับ|ค่ะ|คะ/g,'').replace(/ดิฉัน|ฉัน|ผม/g,'ผม').replace(/เช็ก/g,'เช็ค').replace(/[\s.,?!ๆ]/g,'');
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function score(i,heard){const want=[clean(thai(i))];if(/^\d+$/.test(i.tr))want.push(i.tr);
+  return Math.max(0,...heard.flatMap(h=>want.map(w=>{const c=clean(h);return c?Math.round((1-dist(c,w)/Math.max(c.length,w.length))*100):0})))}
+const MICERR={'not-allowed':'Mikrofona izin verilmedi. Adres çubuğundaki kilit simgesinden açabilirsin.','service-not-allowed':'Tarayıcı konuşma tanımaya izin vermiyor.','audio-capture':'Mikrofon bulunamadı.','network':'Konuşma tanıma servisine ulaşılamadı. İnternetini kontrol et.','language-not-supported':'Bu tarayıcı Tayca konuşmayı tanımıyor. Edge ya da Chrome dene.'};
+function listenTo(i,btn,out){
+  if(rec){rec.stop();return}
+  if(!S.mic){if(!confirm('Konuşman yazıya çevrilmek üzere tarayıcının internetteki konuşma tanıma servisine gönderilir. Uygulama ses kaydı saklamaz. Açılsın mı?'))return;S.mic=true;save()}
+  hush();const r=rec=new Rec(),lbl=btn.querySelector('span');let msg='Ses duyamadım, tekrar dene.';
+  r.lang='th-TH';r.maxAlternatives=5;r.interimResults=false;
+  r.onresult=e=>{const hs=[...e.results[0]].map(a=>a.transcript),p=score(i,hs),o=p<100&&all.find(x=>x!==i&&x.tr!==i.tr&&clean(thai(x))===clean(hs[0]));
+    msg=o?`<b>Bunu “${o.tr}” diye anladım.</b> Dinleyip tekrar dene.`:p>=85?`<b>Anlaşıldı!</b> Eşleşme %${p}.`:p>=50?`<b>Yaklaştın.</b> Eşleşme %${p}. Yavaş dinleyip tekrar dene.`:`<b>Başka bir şey anladım.</b> Eşleşme %${p}. Ton çizgilerine bakıp tekrar dene.`};
+  r.onerror=e=>{if(MICERR[e.error])msg=MICERR[e.error]};
+  r.onend=()=>{if(rec===r)rec=null;btn.classList.remove('on');lbl.textContent='Tekrar söyle';out.innerHTML=msg};
+  btn.classList.add('on');lbl.textContent='Dinliyorum…';out.textContent='';
+  try{r.start()}catch{rec=null;btn.classList.remove('on');lbl.textContent='Tekrar söyle';out.textContent='Mikrofon başlatılamadı.'}
+}
+
+/* ana ekran */
+const due=()=>all.filter(i=>S.srs[i.id]&&S.srs[i.id].due<=Date.now());
+const nextLesson=()=>units.flatMap(u=>u.lessons).find(l=>!S.done[l.key]);
+function streak(){let n=0,d=new Date();if(!S.days.includes(dayStr(d)))d.setDate(d.getDate()-1);while(S.days.includes(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
+const TABS={yol:'Dersler',tekrar:'Tekrar',sozluk:'Sözlük',ton:'Telaffuz',ayar:'Ayarlar'}; let tab='yol';
+function home(){
+  const n=nextLesson(),d=due().length;
+  $('#stats').innerHTML=[[streak(),'gün seri'],[S.xp,'puan'],[Object.keys(S.srs).length+'/'+all.length,'kalıp öğrenildi']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#go').textContent=!n?'Tekrar yap':Object.keys(S.done).length?'Devam et':'İlk derse başla';
+  $('#go').onclick=()=>n?start(n):review();
+  $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" aria-current="${k===tab}">${v}${k==='tekrar'&&d?` (${d})`:''}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;home()});
+  VIEW[tab]($('#view'),n,d);
+}
+const VIEW={
+  yol(v,n){
+    v.innerHTML=units.map(u=>`<section class="unit" style="--c:${u.renk}"><h2>${u.ad}</h2><p>${u.ipucu}</p><div class="stops">${u.lessons.map((l,j)=>
+      `<button class="stop ${S.done[l.key]?'done':''} ${l===n?'next':''}" data-l="${l.key}"><span class="dot">${S.done[l.key]?'✓':l.test?'★':j+1}</span>${l.name}</button>`).join('')}</div></section>`).join('');
+    v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(units.flatMap(u=>u.lessons).find(l=>l.key===b.dataset.l)));
+  },
+  tekrar(v,n,d){
+    const known=Object.keys(S.srs).length;
+    v.innerHTML=`<div class="panel"><h2>${d?d+' kalıbın tekrar zamanı geldi':known?'Bugünlük tekrar yok':'Henüz tekrar edecek bir şey yok'}</h2>
+      <p>Bildiğin kalıplar 1, 2, 4, 8 ve 16 gün arayla geri gelir. Yanlış yaptıkların hemen listeye döner.</p>
+      <div>${known?`<button class="big" id="rev">${d?'Tekrara başla':'Yine de çalış'}</button>`:'<p>Önce bir ders bitir, kalıplar buraya düşer.</p>'}</div></div>`;
+    if(known)$('#rev').onclick=review;
+  },
+  sozluk(v){
+    v.innerHTML=`<label for="q">Kalıba dokun: dinle ya da Tayca yazısını karşındakine göster.</label><input class="search" id="q" type="search" placeholder="Ara: tuvalet, acısız, but…"><div class="list" id="list"></div>`;
+    const norm=s=>s.toLocaleLowerCase('tr'), draw=()=>{const q=norm($('#q').value.trim());
+      $('#list').innerHTML=units.map(u=>{const m=u.items.filter(i=>!q||norm(i.tr+' '+syl(i).map(s=>s.slice(0,-1)).join(' ')).includes(q));
+        return m.length?`<h3>${u.ad}</h3>`+m.map(i=>`<button class="item" data-i="${all.indexOf(i)}"><span>${i.tr}</span>${read(i)}</button>`).join(''):''}).join('')||'<p>Bu kelime henüz yok.</p>';
+      $('#list').querySelectorAll('.item').forEach(b=>b.onclick=()=>show(all[b.dataset.i]))};
+    $('#q').oninput=draw;draw();
+  },
+  ton(v){
+    v.innerHTML=`<div class="panel"><h2>Beş ton, tek hece</h2><p>“khaa” hecesi tona göre beş ayrı kelime olur. Çizgi, sesinin gideceği yönü gösterir. Önce beşini arka arkaya dinle, farkı kulağın yakalasın. “Melodi” sadece iniş çıkışı çalar.</p>
+      <div><button class="big" id="five">Beşini sırayla dinle</button></div></div>
+      ${TON.map(([a,,b,k,,m],x)=>`<div class="tone t${x}" id="tone${x}"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[x]}"/></svg><div><h3>${a}</h3><p>${b}</p><div class="row left"><button class="snd need" data-tone="${x}">${ICON}khaa: ${m}</button><button class="snd alt" data-hum="${x}">Melodi</button><button class="snd alt need" data-h="${all.indexOf(byId[k])}">${read(byId[k])} ${byId[k].tr}</button></div></div></div>`).join('')}
+      <div class="panel"><h2>Okunuş nasıl yazılıyor?</h2><p>Türkçe okur gibi oku. Farklı olanlar:</p>
+      <dl><dt>kh, ph, th</dt><dd>Nefesli k, p, t. Ağzından hava çıksın. ph asla f değil.</dd><dt>k, p, t</dt><dd>Hece sonunda patlatma, sesi kes.</dd><dt>aa, ii, oo</dt><dd>Çift harf uzun okunur. Uzunluk anlam değiştirir.</dd><dt>ä</dt><dd>Açık e, “ben” derkenki gibi.</dd><dt>ı, ö</dt><dd>Türkçedekine çok yakın.</dd><dt>v</dt><dd>Dudak yuvarlak, “tavuk”taki yumuşak v.</dd><dt>ng</dt><dd>“Renk” derken k'den önceki genizsi ses.</dd></dl></div>`;
+    v.querySelectorAll('[data-hum]').forEach(b=>b.onclick=()=>{hush();hum([+b.dataset.hum])});
+    $('#five').onclick=()=>{hush();const me=run_,go=x=>{if(me!==run_)return;v.querySelectorAll('.tone').forEach((t,y)=>t.classList.toggle('play',y===x));if(x<5)playTone(x,()=>setTimeout(go,450,x+1))};go(0)};
+  },
+  ayar(v){
+    const seg=(t,k,o)=>`<h2>${t}</h2><div class="seg">${o.map(([x,l])=>`<button data-k="${k}" data-v='${JSON.stringify(x)}' aria-pressed="${S[k]===x}">${l}</button>`).join('')}</div>`;
+    v.innerHTML=`<div class="panel">${seg('Konuşan','g',[['m','Erkek (khrap)'],['f','Kadın (kha)']])}${seg('Ses hızı','rate',[[.6,'Yavaş'],[.8,'Normal'],[1,'Yerli hızı']])}${seg('Derslerde Tayca yazıyı göster','script',[[false,'Gizle'],[true,'Göster']])}${Rec?seg('Mikrofonla telaffuz kontrolü','mic',[[false,'Kapalı'],[true,'Açık']])+'<p>Açıkken her dersin sonuna üç konuşma sorusu eklenir. Sesin tarayıcının internetteki konuşma tanıma servisine gider. Kontrol, söylediğin kelimenin anlaşılıp anlaşılmadığına bakar, tonları tek tek puanlamaz.</p>':''}
+      <h2>İlerleme</h2><p>İlerlemen sadece bu tarayıcıda saklanır.</p><div class="seg"><button id="reset">İlerlemeyi sıfırla</button></div></div>`;
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=JSON.parse(b.dataset.v);save();home()});
+    $('#reset').onclick=()=>{if(confirm('Tüm ilerleme silinsin mi? Geri alınamaz.')){Object.assign(S,{xp:0,days:[],done:{},srs:{}});save();home()}};
+  }
+};
+function show(i){const d=$('#show'),b=d.firstElementChild;b.innerHTML=`<p class="th" lang="th">${thai(i)}</p>${hear(i)}<h2>${i.tr}</h2>${i.not?`<p>${i.not}</p>`:''}${snd()}${micUI()}<button class="big">Kapat</button>`;
+  bindSay(b,i);b.lastElementChild.onclick=()=>d.close();d.onclose=()=>{stopMic();hush()};d.showModal();say(i)}
+
+/* ders motoru */
+let L=null;
+function start(l){
+  const it=l.items,Q=[];
+  if(l.test){mix(it).forEach((i,x)=>Q.push({t:pick(i,x),i}));Q.splice(5,0,{t:'match',set:mix(it).slice(0,4)})}
+  else{const a=it.slice(0,2),b=it.slice(2),ask=(s,t)=>mix(s).forEach(i=>Q.push({t,i}));
+    a.forEach(i=>Q.push({t:'new',i}));ask(a,'th2tr');b.forEach(i=>Q.push({t:'new',i}));ask(b,'th2tr');
+    Q.push({t:'match',set:it.slice(0,4)});mix(it).forEach((i,x)=>Q.push({t:pick(i,x),i}))}
+  run(Q,l);
+}
+function review(){let s=mix(due());if(!s.length)s=mix(all.filter(i=>S.srs[i.id]));s=s.slice(0,12);if(s.length)run(s.map((i,x)=>({t:pick(i,x),i})),null)}
+const pick=(i,x)=>syl(i).length>=3&&x%2===0?'order':x%3===1?'listen':'tr2th';
+function run(Q,l){if(S.mic&&Rec){const p=[...new Set(Q.map(q=>q.i).filter(Boolean))];mix(p).slice(0,3).forEach(i=>Q.push({t:'speak',i}))}L={Q,l,n:0,right:0,asked:0,bad:new Set(),seen:new Set()};$('#lesson').hidden=false;$('#home').inert=true;step()}
+function quit(){stopMic();hush();L=null;$('#lesson').hidden=true;$('#home').inert=false;home()}
+$('#quit').onclick=quit;
+function foot(cls,msg,on,label='Devam'){const f=$('#foot');f.className='foot '+cls;$('#msg').innerHTML=msg;const b=$('#next');b.disabled=!on;b.textContent=label;b.onclick=on;if(on&&cls)b.focus()}
+const advance=()=>{stopMic();hush();L.n++;step()};
+function grade(ok,q){L.asked++;if(q.i)L.seen.add(q.i.id);
+  if(ok)L.right++;else{L.bad.add(q.i.id);L.Q.push({...q})}
+  say(q.i);foot(ok?'ok':'no',(ok?'Doğru! ':'Doğrusu: ')+`${hear(q.i)}<br>${q.i.tr}`,advance)}
+function others(i,n){const f=s=>mix(s.filter(o=>o.id!==i.id&&o.tr!==i.tr));return[...new Set([...f(units[i.ui].items),...f(all)])].slice(0,n)}
+function step(){
+  if(L.n>=L.Q.length)return finish();
+  $('#prog').style.width=L.n/L.Q.length*100+'%';
+  const q=L.Q[L.n];const st=$('#stage');st.scrollTop=0;foot('','',null);
+  STEP[q.t==='listen'&&!voices.length?'th2tr':q.t](st,q);
+}
+function choices(st,q,html,spk){const o=mix([q.i,...others(q.i,3)]),box=document.createElement('div');box.className='opts';
+  box.innerHTML=o.map(i=>`<div class="ow${spk?' sp':''}"><button class="opt">${html(i)}</button>${spk?`<button class="spk" data-h="${all.indexOf(i)}" aria-label="Bu şıkkı dinle">${ICON}</button>`:''}</div>`).join('');st.append(box);
+  const bs=[...box.querySelectorAll('.opt')];bs.forEach((b,x)=>b.onclick=()=>{bs.forEach(c=>c.disabled=true);const ok=o[x]===q.i;bs[o.indexOf(q.i)].classList.add('ok');if(!ok)b.classList.add('no');grade(ok,q)})}
+const sc=i=>S.script?`<span class="th" lang="th">${thai(i)}</span>`:'';
+const STEP={
+  new(st,{i}){L.seen.add(i.id);st.innerHTML=`<h2>Yeni kalıp</h2><div class="word">${hear(i)}${sc(i)}<div class="tr">${i.tr}</div>${i.not?`<p class="note">${i.not}</p>`:''}${snd()}${micUI()}</div>`;
+    bindSay(st,i);foot('','Önce istediğin kadar dinle, sonra taklit et',advance);$('#next').focus();say(i)},
+  th2tr(st,q){st.innerHTML=`<h2>Bu ne demek?</h2><div class="word">${hear(q.i)}${sc(q.i)}${snd()}</div>`;bindSay(st,q.i);choices(st,q,i=>i.tr);say(q.i)},
+  speak(st,{i}){st.innerHTML=`<h2>Sıra sende, söyle</h2><div class="word"><div class="tr">${i.tr}</div>${hear(i)}${snd()}${micUI()}</div>`;bindSay(st,i);foot('','İstersen geçebilirsin',advance)},
+  listen(st,q){st.innerHTML=`<h2>Dinle, anlamını seç</h2><div class="word">${snd()}</div>`;bindSay(st,q.i);choices(st,q,i=>i.tr);say(q.i)},
+  tr2th(st,q){st.innerHTML=`<h2>Taycası hangisi?</h2><div class="word"><div class="tr">${q.i.tr}</div><p class="note">Hoparlöre basıp şıkları dinleyebilirsin.</p></div>`;choices(st,q,i=>read(i,false),true)},
+  order(st,q){
+    const want=syl(q.i),extra=[...new Set(mix(others(q.i,5).flatMap(syl)))].filter(s=>!want.includes(s)).slice(0,2),pool=mix([...want,...extra]),sel=[];
+    st.innerHTML=`<h2>Heceleri sıraya diz</h2><div class="word"><div class="tr">${q.i.tr}</div><button class="snd alt" data-h="${all.indexOf(q.i)}">${ICON}Dinleyip diz</button></div><div class="slot"></div><div class="tiles"></div>`;
+    const draw=()=>{const b=x=>`<button class="opt tile" data-x="${x}"><span class="r">${one(pool[x])}</span></button>`;
+      st.querySelector('.slot').innerHTML=sel.map(b).join('');st.querySelector('.tiles').innerHTML=pool.map((_,x)=>sel.includes(x)?'':b(x)).join('');
+      st.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const x=+t.dataset.x,p=sel.indexOf(x);p<0?sel.push(x):sel.splice(p,1);draw()});
+      foot('','',sel.length?()=>{st.querySelectorAll('.tile').forEach(t=>t.disabled=true);grade(sel.map(x=>pool[x]).join(' ')===want.join(' '),q)}:null,'Kontrol et')};
+    draw()},
+  match(st,{set}){
+    const a=mix(set),b=mix(set);let cur=null,left=set.length;
+    st.innerHTML=`<h2>Eşleştir</h2><div class="opts">${a.map((_,x)=>`<button class="opt" data-s="a" data-x="${x}">${read(a[x],false)}</button><button class="opt" data-s="b" data-x="${x}">${b[x].tr}</button>`).join('')}</div>`;
+    const it=e=>(e.dataset.s==='a'?a:b)[e.dataset.x];
+    st.querySelectorAll('.opt').forEach(e=>e.onclick=()=>{
+      if(e.dataset.s==='a')say(it(e));
+      if(!cur||cur.dataset.s===e.dataset.s){cur?.classList.remove('sel');cur=cur===e?null:e;cur?.classList.add('sel');return}
+      const o=cur;cur=null;o.classList.remove('sel');
+      if(it(o)===it(e)){[o,e].forEach(z=>{z.classList.add('ok','gone');z.disabled=true});if(!--left)foot('ok','Hepsi eşleşti!',advance)}
+      else{[o,e].forEach(z=>z.classList.add('no'));setTimeout(()=>[o,e].forEach(z=>z.classList.remove('no')),500)}
+    })}
+};
+function finish(){
+  const DAY=864e5,pct=L.asked?Math.round(L.right/L.asked*100):100,xp=10+L.right;
+  for(const id of L.seen){const r=S.srs[id]||{b:0};r.b=L.bad.has(id)?0:Math.min(5,r.b+1);r.due=Date.now()+(r.b?2**(r.b-1)*DAY:0);S.srs[id]=r}
+  S.xp+=xp;if(!S.days.includes(dayStr()))S.days.push(dayStr());if(L.l)S.done[L.l.key]=pct;save();
+  $('#prog').style.width='100%';
+  $('#stage').innerHTML=`<div class="end"><svg viewBox="100 130 390 215" aria-hidden="true">${$('#tuk').innerHTML}</svg><h2>Ders bitti!</h2><p>Doğruluk %${pct}, kazandığın puan ${xp}.${L.bad.size?` Zorlandığın ${L.bad.size} kalıp Tekrar bölümünde seni bekliyor.`:''}</p></div>`;
+  foot('','',quit,'Tamam');$('#next').focus();
+}
+addEventListener('keydown',e=>{if(!L||$('#show').open)return;if(e.key==='Escape')return quit();
+  if(/^[1-4]$/.test(e.key))$('#stage').querySelectorAll('.opts .opt')[e.key-1]?.click()});
+$('#ask').addEventListener('cancel',e=>e.preventDefault());
+$('#ask').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;save();$('#ask').close();home()});
+$('#legend').innerHTML='<h3>Ton işaretleri</h3>'+TON.map(([a,b],x)=>`<button class="lt t${x}" data-tone="${x}" aria-label="${a} ton: ${b}, dinle"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[x]}"/></svg><b>${a}</b><span>${b}</span></button>`).join('')+'<p>Dokun, “khaa” hecesinde duy.</p>';
+home();if(!S.g)$('#ask').showModal();
+}
+</script>
+</body>
+</html>
