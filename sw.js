@@ -1,6 +1,6 @@
 // Uygulamayı telefona kaydeder: ilk açılıştan sonra internetsiz çalışır.
-// İnternet varsa dosyalar arka planda yenilenir, yeni sürüm bir sonraki açılışta görünür.
-const DEPO = 'tuktuk-1';
+// İnternet varsa güncel sürüm açılır, yoksa telefondaki kopya.
+const DEPO = 'tuktuk-2';
 const DOSYALAR = ['./', 'index.html', 'dersler.js', 'manifest.webmanifest', 'simge-180.png', 'simge-512.png'];
 const YAZI = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap';
 
@@ -29,6 +29,7 @@ self.addEventListener('fetch', e => {
     const yeni = fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) await d.put(e.request, r.clone()); return r; });
     if (!eski) return yeni;
     e.waitUntil(yeni.catch(() => {}));
-    return eski;
+    // önce internetteki güncel dosya; yoksa ya da 2,5 saniyede gelmezse telefondaki
+    return Promise.race([yeni.then(r => r.ok ? r : eski, () => eski), new Promise(r => setTimeout(r, 2500, eski))]);
   })());
 });

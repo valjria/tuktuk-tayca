@@ -13,12 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Tuktuk Tayca">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fff,#101a33);--ink:light-dark(#14213d,#f1f4ff);--soft:light-dark(#566079,#b3bddb);
---line:light-dark(#dfe3ec,#33416a);--card:light-dark(#fff,#1a2748);--tint:light-dark(#fff4cf,#2b3052);
---blue:#174bb5;--yel:#ffc928;--pink:light-dark(#d01070,#ff6bb0);
---ok:light-dark(#0b7a4b,#5fe0a4);--okbg:light-dark(#d9f7e6,#123f35);--no:light-dark(#b3201a,#ff9c94);--nobg:light-dark(#ffe1de,#4b1f33);
---t0:light-dark(#5b6478,#c0c8de);--t1:light-dark(#1f5fd0,#86b0ff);--t2:light-dark(#d01070,#ff7dba);--t3:light-dark(#b85c00,#ffb454);--t4:light-dark(#0a7f6c,#54dcc3)}
+:root{color-scheme:light dark;--blue:#174bb5;--yel:#ffc928;--link:#174bb5;--bg:#fff;--ink:#14213d;--soft:#566079;--line:#dfe3ec;--card:#fff;--tint:#fff4cf;--pink:#d01070;--ok:#0b7a4b;--okbg:#d9f7e6;--no:#b3201a;--nobg:#ffe1de;--t0:#5b6478;--t1:#1f5fd0;--t2:#d01070;--t3:#b85c00;--t4:#0a7f6c}
+@media(prefers-color-scheme:dark){:root{--link:#9dbdff;--bg:#101a33;--ink:#f1f4ff;--soft:#b3bddb;--line:#33416a;--card:#1a2748;--tint:#2b3052;--pink:#ff6bb0;--ok:#5fe0a4;--okbg:#123f35;--no:#ff9c94;--nobg:#4b1f33;--t0:#c0c8de;--t1:#86b0ff;--t2:#ff7dba;--t3:#ffb454;--t4:#54dcc3}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:500 17px/1.5 "Baloo 2","Segoe UI","Noto Sans Thai",sans-serif;overflow-x:clip}
@@ -89,7 +85,8 @@ nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
 .hear{border-radius:14px;padding:6px 14px}.hear:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}.foot .hear{padding:0 4px;vertical-align:bottom}
 .row.left{justify-content:flex-start;margin-top:10px}
 .ow{position:relative;display:grid}.ow.sp .opt{padding-right:54px}
-.spk{position:absolute;right:6px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--blue);color:light-dark(#174bb5,#9dbdff)}.spk:hover{background:var(--tint)}.spk svg{width:24px;height:24px}
+.spk{position:absolute;right:6px;top:50%;translate:0 -50%;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--link)}.spk:hover{background:var(--tint)}.spk svg{width:24px;height:24px}
+#toast{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));z-index:99;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:16px}
 /* ton tablosu */
 .mid{flex:1;min-height:0;display:flex;justify-content:center}
 #legend{flex:none;width:216px;padding:16px 16px 16px 0;overflow:auto}
@@ -184,6 +181,12 @@ dialog>div{display:grid;gap:18px;justify-items:center}
 </div></dialog>
 <dialog id="show"><div></div></dialog>
 
+<div id="toast" role="status" hidden></div>
+<script>
+// Bir şey bozulursa sessizce kalma, hatayı ekranda göster
+window.onerror=function(m,f,l){var t=document.getElementById('toast');t.textContent='Hata: '+m+' (satır '+l+'). Bu yazının ekran görüntüsünü gönder.';t.hidden=false};
+(function(p){if(!p||p.showModal)return;p.showModal=function(){this.setAttribute('open','');this.open=true};p.close=function(){this.removeAttribute('open');this.open=false;if(this.onclose)this.onclose()}})((window.HTMLDialogElement||window.HTMLUnknownElement).prototype);
+</script>
 <script src="dersler.js"></script>
 <script>
 {
@@ -203,12 +206,16 @@ const fem=()=>S.g==='f';
 const thai=i=>i.th.replace('{I}',fem()?'ฉัน':'ผม')+(i.ek?(fem()?(i.ek==='q'?'คะ':'ค่ะ'):'ครับ'):'');
 const syl=i=>i.rd.replace('{I}',fem()?'çan4':'phom4').split(' ');
 const TP=['M2 6H22','M2 6Q12 10 22 10','M2 2Q12 0 22 11','M2 5Q14 4 22 0','M2 6Q9 15 22 0'];
-const one=(s,c='')=>`<i class="t${s.at(-1)} ${c}"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[s.at(-1)]}"/></svg>${s.slice(0,-1)}</i>`;
+const one=(s,c='')=>`<i class="t${s.slice(-1)} ${c}"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="${TP[s.slice(-1)]}"/></svg>${s.slice(0,-1)}</i>`;
 const read=(i,p=true)=>`<span class="r">${syl(i).map(s=>one(s)).join('')}${p&&i.ek?one(fem()?(i.ek==='q'?'kha3':'kha2'):'khrap3','p'):''}</span>`;
 
 /* ses */
 const synth=window.speechSynthesis; let voices=[];
-function loadV(){voices=synth?synth.getVoices().filter(v=>/^th/i.test(v.lang)):[];$('#warn').hidden=voices.length>0;document.body.classList.toggle('mute',!voices.length)}
+/* iPhone/iPad Safari ses listesini boş ya da eksik verebilir ama Taycayı yine okuyabilir: orada düğmeler hiç gizlenmez */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const can=()=>voices.length>0||(IOS&&!!synth);
+function loadV(){voices=synth?synth.getVoices().filter(v=>/^th/i.test(v.lang)):[];$('#warn').hidden=can();document.body.classList.toggle('mute',!can())}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 if(synth)synth.addEventListener?.('voiceschanged',loadV);
 loadV();[300,1000,2500].forEach(t=>setTimeout(()=>{if(!voices.length)loadV()},t)); // iPhone ses listesini geç verebiliyor
 /* internetsiz açılış: sadece kendi adresinde çalışırken (itch.io çerçevesinde değil) */
@@ -220,8 +227,8 @@ const TON=[
   ['Düşen','yukarıdan aşağı','Yüksekten başla, aşağı bırak. “Hayır!” der gibi.','ข้าว','ค่า','değer, ücret'],
   ['Yüksek','ince, yukarıda','İnce ve yüksek söyle, hafif yukarı çık.','เล็ก','ค้า','ticaret yapmak'],
   ['Yükselen','aşağıdan yukarı','Alçaktan yukarı çık. Şaşırıp “Haa?” der gibi.','หมู','ขา','bacak']];
-let run_=0,utt=null,ac=null,osc=null;            // run_: yeni ses başlayınca eski sıra ve döngü durur
-function hush(){run_++;synth?.cancel();if(osc){try{osc.stop()}catch{}osc=null}document.querySelectorAll('.loop.on').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.play').forEach(b=>b.classList.remove('play'))}
+let cut=0,run_=0,utt=null,ac=null,osc=null;            // run_: yeni ses başlayınca eski sıra ve döngü durur
+function hush(){run_++;if(synth&&(synth.speaking||synth.pending)){synth.cancel();cut=Date.now()}if(osc){try{osc.stop()}catch{}osc=null}document.querySelectorAll('.loop.on').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.play').forEach(b=>b.classList.remove('play'))}
 /* melodi: kelimeyi söylemeden sadece tonların iniş çıkışını çalar, Tayca ses olmasa da çalışır */
 const HZ=[[150,150,148],[128,112,104],[195,205,108],[185,192,225],[122,104,190]];
 function hum(tones,end){
@@ -230,14 +237,20 @@ function hum(tones,end){
   tones.forEach(x=>{const [a,b,c]=HZ[x];o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+.2);o.frequency.linearRampToValueAtTime(c,t+.5);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.05);g.gain.setValueAtTime(.32,t+.42);g.gain.linearRampToValueAtTime(0,t+.52);t+=.62});
   o.onended=()=>{if(me===run_)end?.()};o.start();o.stop(t)}
-const tonesOf=i=>[...syl(i),...(i.ek?[fem()?(i.ek==='q'?'kha3':'kha2'):'khrap3']:[])].map(s=>+s.at(-1));
+const tonesOf=i=>[...syl(i),...(i.ek?[fem()?(i.ek==='q'?'kha3':'kha2'):'khrap3']:[])].map(s=>+s.slice(-1));
 const melody=i=>{hush();hum(tonesOf(i))};
-const play=(i,slow)=>voices.length?say(i,slow):melody(i);
-const playTone=(x,end)=>voices.length?speak(TON[x][4],false,end):hum([x],end);
+const play=(i,slow)=>can()?say(i,slow):melody(i);
+const playTone=(x,end)=>can()?speak(TON[x][4],false,end):hum([x],end);
 function loopOn(i,b){const was=b.classList.contains('on');hush();if(was)return;b.classList.add('on');const me=run_,go=()=>{if(me===run_)speak(thai(i),false,()=>setTimeout(go,1500))};go()}
-function say(i,slow){if(!voices.length)return;hush();speak(thai(i),slow)}
+function say(i,slow){if(!can())return;hush();speak(thai(i),slow)}
 function speak(text,slow,end){const me=run_,u=utt=new SpeechSynthesisUtterance(text);u.onend=()=>{if(me===run_)end?.()};
-  u.voice=voices.find(v=>(fem()?/premwadee|achara|kanya|เปรมวดี/i:/niwat|นิวัฒน์/i).test(v.name))||voices[0];u.lang='th-TH';u.rate=slow?.5:S.rate;synth.speak(u)}
+  if(!voices.length)loadV();
+  const vo=voices.find(v=>(fem()?/premwadee|achara|kanya|เปรมวดี/i:/niwat|นิวัฒน์/i).test(v.name))||voices[0];if(vo)u.voice=vo;u.lang='th-TH';u.rate=slow?.5:S.rate;
+  let ok=false;u.onstart=()=>ok=true;
+  u.onerror=e=>{if(me===run_&&!/cancel|interrupt/.test(e.error)){ok=true;toast('Ses çalınamadı ('+(e.error||'bilinmeyen hata')+'). Dinle düğmesine tekrar bas.')}};
+  const go=()=>{if(me!==run_)return;synth.resume();synth.speak(u);
+    if(IOS)setTimeout(()=>{if(!ok&&me===run_)toast('Ses başlamadı. Sessiz modu kapatıp Dinle düğmesine tekrar bas. Yine olmazsa iPhone Ayarlar > Erişilebilirlik altından Tayca sesi indir.')},4000)};
+  Date.now()-cut<120?setTimeout(go,120):go()}  // Safari, iptalden hemen sonra gelen sesi yutuyor
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/></svg>';
 const snd=()=>`<div class="row"><button class="snd need" data-say="1">${ICON}Dinle</button><button class="snd alt need" data-say="slow">Yavaş</button><button class="snd alt need loop" data-say="loop">Sürekli çal</button><button class="snd alt" data-say="mel">Melodi</button></div>`;
 const hear=(i,p=true)=>`<button class="hear" data-h="${all.indexOf(i)}" title="Dokun, dinle">${read(i,p)}</button>`;
@@ -347,7 +360,7 @@ function step(){
   if(L.n>=L.Q.length)return finish();
   $('#prog').style.width=L.n/L.Q.length*100+'%';
   const q=L.Q[L.n];const st=$('#stage');st.scrollTop=0;foot('','',null);
-  STEP[q.t==='listen'&&!voices.length?'th2tr':q.t](st,q);
+  STEP[q.t==='listen'&&!can()?'th2tr':q.t](st,q);
 }
 function choices(st,q,html,spk){const o=mix([q.i,...others(q.i,3)]),box=document.createElement('div');box.className='opts';
   box.innerHTML=o.map(i=>`<div class="ow${spk?' sp':''}"><button class="opt">${html(i)}</button>${spk?`<button class="spk" data-h="${all.indexOf(i)}" aria-label="Bu şıkkı dinle">${ICON}</button>`:''}</div>`).join('');st.append(box);
