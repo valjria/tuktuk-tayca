@@ -192,7 +192,7 @@ window.onerror=function(m,f,l){var t=document.getElementById('toast');t.textCont
 // Fonksiyon içinde dursun: Safari 17, çıplak { } bloğundaki değişkenleri fonksiyonlara göstermiyor
 (function(){'use strict';
 const $=s=>document.querySelector(s), KEY='tuktuk-tayca';
-let S={g:'',rate:.8,script:false,mic:false,xp:0,days:[],done:{},srs:{}};
+let S={g:'',deste:'hepsi',yon:'th2tr',rate:.8,script:false,mic:false,xp:0,days:[],done:{},srs:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -285,7 +285,7 @@ function listenTo(i,btn,out){
 const due=()=>all.filter(i=>S.srs[i.id]&&S.srs[i.id].due<=Date.now());
 const nextLesson=()=>units.flatMap(u=>u.lessons).find(l=>!S.done[l.key]);
 function streak(){let n=0,d=new Date();if(!S.days.includes(dayStr(d)))d.setDate(d.getDate()-1);while(S.days.includes(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
-const TABS={yol:'Dersler',tekrar:'Tekrar',sozluk:'Sözlük',ton:'Telaffuz',ayar:'Ayarlar'}; let tab='yol';
+const TABS={yol:'Dersler',kart:'Kartlar',tekrar:'Tekrar',sozluk:'Sözlük',ton:'Telaffuz',ayar:'Ayarlar'}; let tab='yol';
 function home(){
   const n=nextLesson(),d=due().length;
   $('#stats').innerHTML=[[streak(),'gün seri'],[S.xp,'puan'],[Object.keys(S.srs).length+'/'+all.length,'kalıp öğrenildi']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
@@ -300,6 +300,17 @@ const VIEW={
     v.innerHTML=units.map(u=>`<section class="unit" style="--c:${u.renk}"><h2>${u.ad}</h2><p>${u.ipucu}</p><div class="stops">${u.lessons.map((l,j)=>
       `<button class="stop ${S.done[l.key]?'done':''} ${l===n?'next':''}" data-l="${l.key}"><span class="dot">${S.done[l.key]?'✓':l.test?'★':j+1}</span>${l.name}</button>`).join('')}</div></section>`).join('');
     v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(units.flatMap(u=>u.lessons).find(l=>l.key===b.dataset.l)));
+  },
+  kart(v){
+    const known=all.filter(i=>S.srs[i.id]);if(S.deste==='bilinen'&&!known.length)S.deste='hepsi';
+    const D=[['hepsi',`Hepsi karışık (${all.length})`],...(known.length?[['bilinen',`Öğrendiklerim (${known.length})`]]:[]),...units.map((u,x)=>[String(x),`${u.ad} (${u.items.length})`])];
+    v.innerHTML=`<div class="panel"><h2>Karta bak, anlamını tahmin et</h2><p>Her kartta dört şık var. Bilemediğin kart turun sonunda geri gelir. Bir tur en fazla 20 kart.</p>
+      <label for="deste"><b>Konu</b></label><select class="search" id="deste" style="margin:0">${D.map(([k,l])=>`<option value="${k}" ${k===S.deste?'selected':''}>${l}</option>`).join('')}</select>
+      <b>Kartta ne görünsün?</b><div class="seg">${[['th2tr','Tayca'],['tr2th','Türkçe'],...(can()?[['listen','Sadece ses']]:[])].map(([k,l])=>`<button data-y="${k}" aria-pressed="${S.yon===k}">${l}</button>`).join('')}</div>
+      <div><button class="big" id="kgo">Kartları aç</button></div></div>`;
+    $('#deste').onchange=e=>{S.deste=e.target.value;save()};
+    v.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{S.yon=b.dataset.y;save();home()});
+    $('#kgo').onclick=()=>{const s=S.deste==='hepsi'?all:S.deste==='bilinen'?known:units[S.deste].items;run(mix(s).slice(0,20).map(i=>({t:S.yon,i})),null,true)};
   },
   tekrar(v,n,d){
     const known=Object.keys(S.srs).length;
@@ -348,8 +359,9 @@ function start(l){
 }
 function review(){let s=mix(due());if(!s.length)s=mix(all.filter(i=>S.srs[i.id]));s=s.slice(0,12);if(s.length)run(s.map((i,x)=>({t:pick(i,x),i})),null)}
 const pick=(i,x)=>syl(i).length>=3&&x%2===0?'order':x%3===1?'listen':'tr2th';
-function run(Q,l){if(S.mic&&Rec){const p=[...new Set(Q.map(q=>q.i).filter(Boolean))];mix(p).slice(0,3).forEach(i=>Q.push({t:'speak',i}))}L={Q,l,n:0,right:0,asked:0,bad:new Set(),seen:new Set()};$('#lesson').hidden=false;$('#home').inert=true;step()}
-function quit(){stopMic();hush();L=null;$('#lesson').hidden=true;$('#home').inert=false;home()}
+function run(Q,l,kart){if(S.mic&&Rec&&!kart){const p=[...new Set(Q.map(q=>q.i).filter(Boolean))];mix(p).slice(0,3).forEach(i=>Q.push({t:'speak',i}))}L={Q,l,kart,n:0,right:0,asked:0,bad:new Set(),seen:new Set()};$('#lesson').hidden=false;$('#home').inert=true;step()}
+function quit(){stopMic();hush();if(L?.kart&&!L.end&&L.asked)record(L.right);L=null; // yarıda bırakılan kartlar da kaydedilir
+$('#lesson').hidden=true;$('#home').inert=false;home()}
 $('#quit').onclick=quit;
 function foot(cls,msg,on,label='Devam'){const f=$('#foot');f.className='foot '+cls;$('#msg').innerHTML=msg;const b=$('#next');b.disabled=!on;b.textContent=label;b.onclick=on;if(on&&cls)b.focus()}
 const advance=()=>{stopMic();hush();L.n++;step()};
@@ -365,7 +377,8 @@ function step(){
 }
 function choices(st,q,html,spk){const o=mix([q.i,...others(q.i,3)]),box=document.createElement('div');box.className='opts';
   box.innerHTML=o.map(i=>`<div class="ow${spk?' sp':''}"><button class="opt">${html(i)}</button>${spk?`<button class="spk" data-h="${all.indexOf(i)}" aria-label="Bu şıkkı dinle">${ICON}</button>`:''}</div>`).join('');st.append(box);
-  const bs=[...box.querySelectorAll('.opt')];bs.forEach((b,x)=>b.onclick=()=>{bs.forEach(c=>c.disabled=true);const ok=o[x]===q.i;bs[o.indexOf(q.i)].classList.add('ok');if(!ok)b.classList.add('no');grade(ok,q)})}
+  const bs=[...box.querySelectorAll('.opt')],pickOne=x=>{bs.forEach(c=>c.disabled=true);const ok=o[x]===q.i;bs[o.indexOf(q.i)].classList.add('ok');if(!ok)bs[x]?.classList.add('no');grade(ok,q)};
+  bs.forEach((b,x)=>b.onclick=()=>pickOne(x));if(L.kart)foot('','',()=>pickOne(-1),'Bilmiyorum, göster')}
 const sc=i=>S.script?`<span class="th" lang="th">${thai(i)}</span>`:'';
 const STEP={
   new(st,{i}){L.seen.add(i.id);st.innerHTML=`<h2>Yeni kalıp</h2><div class="word">${hear(i)}${sc(i)}<div class="tr">${i.tr}</div>${i.not?`<p class="note">${i.not}</p>`:''}${snd()}${micUI()}</div>`;
@@ -394,12 +407,14 @@ const STEP={
       else{[o,e].forEach(z=>z.classList.add('no'));setTimeout(()=>[o,e].forEach(z=>z.classList.remove('no')),500)}
     })}
 };
+function record(xp){const DAY=864e5;
+  for(const id of L.seen){const r=S.srs[id]||{b:0};if(L.kart&&r.due>Date.now()&&!L.bad.has(id))continue; // kartlarda üst üste çalışmak tekrar gününü ileri atmasın
+    r.b=L.bad.has(id)?0:Math.min(5,r.b+1);r.due=Date.now()+(r.b?2**(r.b-1)*DAY:0);S.srs[id]=r}
+  S.xp+=xp;if(!S.days.includes(dayStr()))S.days.push(dayStr());save()}
 function finish(){
-  const DAY=864e5,pct=L.asked?Math.round(L.right/L.asked*100):100,xp=10+L.right;
-  for(const id of L.seen){const r=S.srs[id]||{b:0};r.b=L.bad.has(id)?0:Math.min(5,r.b+1);r.due=Date.now()+(r.b?2**(r.b-1)*DAY:0);S.srs[id]=r}
-  S.xp+=xp;if(!S.days.includes(dayStr()))S.days.push(dayStr());if(L.l)S.done[L.l.key]=pct;save();
+  const pct=L.asked?Math.round(L.right/L.asked*100):100,xp=10+L.right;if(L.l)S.done[L.l.key]=pct;L.end=true;record(xp);
   $('#prog').style.width='100%';
-  $('#stage').innerHTML=`<div class="end"><svg viewBox="100 130 390 215" aria-hidden="true">${$('#tuk').innerHTML}</svg><h2>Ders bitti!</h2><p>Doğruluk %${pct}, kazandığın puan ${xp}.${L.bad.size?` Zorlandığın ${L.bad.size} kalıp Tekrar bölümünde seni bekliyor.`:''}</p></div>`;
+  $('#stage').innerHTML=`<div class="end"><svg viewBox="100 130 390 215" aria-hidden="true">${$('#tuk').innerHTML}</svg><h2>${L.kart?'Kartlar bitti!':'Ders bitti!'}</h2><p>Doğruluk %${pct}, kazandığın puan ${xp}.${L.bad.size?` Zorlandığın ${L.bad.size} kalıp Tekrar bölümünde seni bekliyor.`:''}</p></div>`;
   foot('','',quit,'Tamam');$('#next').focus();
 }
 addEventListener('keydown',e=>{if(!L||$('#show').open)return;if(e.key==='Escape')return quit();
